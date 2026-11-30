@@ -25,9 +25,9 @@ class CustomerResource extends Resource
     /**
      * Get customer by UUID.
      */
-    public function get(string $uuid): array
+    public function get(string $uuid, array $query = []): array
     {
-        return $this->http->get("customers/{$uuid}");
+        return $this->http->get("customers/{$uuid}", $query);
     }
 
     /**
@@ -115,24 +115,84 @@ class CustomerResource extends Resource
     /**
      * Download import template CSV.
      */
-    public function importTemplate(): array
+    public function importTemplate(string $format = 'csv'): string
     {
-        return $this->http->get('customers/import/template');
+        return $this->http->download('customers/import/template', ['format' => $format]);
     }
 
     /**
      * Preview import data from uploaded CSV/TSV.
      */
-    public function importPreview(array $data): array
+    public function importPreview(string $filePath, array $data): array
     {
-        return $this->http->post('customers/import/preview', $data);
+        return $this->http->upload('customers/import/preview', $filePath, 'file', $data);
     }
 
     /**
      * Execute the import.
      */
-    public function importExecute(array $data): array
+    public function importExecute(string $filePath, array $data): array
     {
-        return $this->http->post('customers/import/execute', $data);
+        return $this->http->upload('customers/import/execute', $filePath, 'file', $data);
+    }
+
+    public function bulkDelete(array $data): array
+    {
+        return $this->http->post('customers/bulk-delete', $data);
+    }
+
+    public function deletionPreview(array $data): array
+    {
+        return $this->http->post('customers/deletion-preview', $data);
+    }
+
+    public function importHistory(array $query = []): array
+    {
+        return $this->http->get('customers/import/history', $query);
+    }
+
+    public function importRows(string $uuid, array $query = []): array
+    {
+        return $this->http->get("customers/import/history/{$uuid}/rows", $query);
+    }
+
+    public function getImport(string $uuid, array $query = []): array
+    {
+        return $this->http->get("customers/import/history/{$uuid}", $query);
+    }
+
+    public function issues(array $query = []): array
+    {
+        return $this->http->get('customers/issues', $query);
+    }
+
+    public function resolveIssues(array $data): array
+    {
+        return $this->http->post('customers/issues/resolve', $data);
+    }
+
+    public function resetEmailBounce(string $uuid, array $data = []): array
+    {
+        return $this->http->post("customers/{$uuid}/email-bounce/reset", $data);
+    }
+
+    public function notes(string $uuid, array $query = []): array
+    {
+        return $this->http->get("customers/{$uuid}/notes", $query);
+    }
+
+    public function createNote(string $uuid, array $data): array
+    {
+        return $this->http->post("customers/{$uuid}/notes", $data);
+    }
+
+    public function updateNote(string $uuid, string $noteUuid, array $data): array
+    {
+        return $this->http->put("customers/{$uuid}/notes/{$noteUuid}", $data);
+    }
+
+    public function deleteNote(string $uuid, string $noteUuid, array $data = []): array
+    {
+        return $this->http->delete("customers/{$uuid}/notes/{$noteUuid}", $data);
     }
 }

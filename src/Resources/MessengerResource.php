@@ -93,4 +93,9 @@ class MessengerResource extends Resource
     {
         return $this->http->put("messenger/pages/{$pageUuid}/instagram/{$igUuid}", $data);
     }
+
+    public function exchangeOAuthCode(array $data): array
+    {
+        return $this->http->post('messenger/oauth/exchange', $data);
+    }
 }

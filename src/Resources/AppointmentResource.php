@@ -53,4 +53,9 @@ class AppointmentResource extends Resource
     {
         return $this->http->post('appointments/sync-google');
     }
+
+    public function acknowledge(string $uuid, array $data = []): array
+    {
+        return $this->http->post("appointments/{$uuid}/acknowledge", $data);
+    }
 }

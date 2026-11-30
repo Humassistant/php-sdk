@@ -23,11 +23,11 @@ class ThreadResource extends Resource
     }
 
     /**
-     * Get thread by UUID with all messages.
+     * Get thread by UUID with the latest 50 messages. Fetch older messages with messages($uuid, ['before' => $oldestMessageUuid]).
      */
-    public function get(string $uuid): array
+    public function get(string $uuid, array $query = []): array
     {
-        return $this->http->get("threads/{$uuid}");
+        return $this->http->get("threads/{$uuid}", $query);
     }
 
     /**
@@ -92,6 +92,33 @@ class ThreadResource extends Resource
     public function messages(string $uuid, array $query = []): array
     {
         return $this->http->get("threads/{$uuid}/messages", $query);
+    }
+
+    /** Iterate over the full history, newest first, one page at a time. */
+    public function iterateMessages(string $uuid): \Generator
+    {
+        $thread = $this->get($uuid)['data'];
+        $messages = $thread['messages'];
+        $hasMore = $thread['messages_meta']['has_more'];
+        $before = null;
+
+        while (true) {
+            foreach (array_reverse($messages) as $message) {
+                yield $message;
+            }
+            if (!$hasMore) {
+                return;
+            }
+
+            $oldest = $messages[0]['uuid'] ?? null;
+            if (!is_string($oldest) || $oldest === '' || $oldest === $before) {
+                throw new \UnexpectedValueException('Cannot advance the thread message cursor.');
+            }
+            $before = $oldest;
+            $page = $this->messages($uuid, ['before' => $before]);
+            $messages = $page['data'];
+            $hasMore = $page['meta']['has_more'];
+        }
     }
 
     /**
@@ -234,5 +261,130 @@ class ThreadResource extends Resource
     public function unassignFolder(string $threadUuid): array
     {
         return $this->http->delete("threads/{$threadUuid}/folder");
+    }
+
+    public function counts(array $query = []): array
+    {
+        return $this->http->get('threads/counts', $query);
+    }
+
+    public function channels(array $query = []): array
+    {
+        return $this->http->get('threads/channels', $query);
+    }
+
+    public function availableOperators(array $query = []): array
+    {
+        return $this->http->get('threads/available-operators', $query);
+    }
+
+    public function channelAccounts(array $query = []): array
+    {
+        return $this->http->get('threads/channel-accounts', $query);
+    }
+
+    public function readAll(array $data = []): array
+    {
+        return $this->http->post('threads/read-all', $data);
+    }
+
+    public function filterPresets(array $query = []): array
+    {
+        return $this->http->get('threads/filter-presets', $query);
+    }
+
+    public function createFilterPreset(array $data): array
+    {
+        return $this->http->post('threads/filter-presets', $data);
+    }
+
+    public function updateFilterPreset(string $uuid, array $data = []): array
+    {
+        return $this->http->put("threads/filter-presets/{$uuid}", $data);
+    }
+
+    public function deleteFilterPreset(string $uuid, array $data = []): array
+    {
+        return $this->http->delete("threads/filter-presets/{$uuid}", $data);
+    }
+
+    public function previous(string $uuid, array $query = []): array
+    {
+        return $this->http->get("threads/{$uuid}/previous", $query);
+    }
+
+    public function timeline(string $uuid, array $query = []): array
+    {
+        return $this->http->get("threads/{$uuid}/timeline", $query);
+    }
+
+    public function discardEmpty(string $uuid, array $data = []): array
+    {
+        return $this->http->delete("threads/{$uuid}/empty", $data);
+    }
+
+    public function transfer(string $uuid, array $data): array
+    {
+        return $this->http->post("threads/{$uuid}/transfer", $data);
+    }
+
+    public function claim(string $uuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/claim", $data);
+    }
+
+    public function lock(string $uuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/lock", $data);
+    }
+
+    public function unlock(string $uuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/unlock", $data);
+    }
+
+    public function retryMessage(string $uuid, string $messageUuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/messages/{$messageUuid}/retry", $data);
+    }
+
+    public function cancelMessage(string $uuid, string $messageUuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/messages/{$messageUuid}/cancel", $data);
+    }
+
+    public function approveMessage(string $uuid, string $messageUuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/messages/{$messageUuid}/approve", $data);
+    }
+
+    public function rejectMessage(string $uuid, string $messageUuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/messages/{$messageUuid}/reject", $data);
+    }
+
+    public function moveMessage(string $uuid, string $messageUuid, array $data): array
+    {
+        return $this->http->post("threads/{$uuid}/messages/{$messageUuid}/move", $data);
+    }
+
+    public function markRead(string $uuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/read", $data);
+    }
+
+    public function markUnread(string $uuid, array $data = []): array
+    {
+        return $this->http->post("threads/{$uuid}/unread", $data);
+    }
+
+    public function comments(string $uuid, array $query = []): array
+    {
+        return $this->http->get("threads/{$uuid}/comments", $query);
+    }
+
+    public function addComment(string $uuid, array $data): array
+    {
+        return $this->http->post("threads/{$uuid}/comments", $data);
     }
 }

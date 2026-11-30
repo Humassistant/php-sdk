@@ -53,4 +53,14 @@ class CompanyResource extends Resource
     {
         return $this->http->get('companies/roles');
     }
+
+    public function customers(string $uuid, array $query = []): array
+    {
+        return $this->http->get("companies/{$uuid}/customers", $query);
+    }
+
+    public function updateCustomerRole(string $uuid, string $customerUuid, array $data = []): array
+    {
+        return $this->http->put("companies/{$uuid}/customers/{$customerUuid}/role", $data);
+    }
 }

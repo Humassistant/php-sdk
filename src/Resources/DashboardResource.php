@@ -6,21 +6,6 @@ namespace Humassistant\Sdk\Resources;
 
 class DashboardResource extends Resource
 {
-    /**
-     * Get dashboard overview statistics.
-     */
-    public function overview(array $query = []): array
-    {
-        return $this->http->get('dashboard/overview', $query);
-    }
-
-    /**
-     * Get conversation analytics.
-     */
-    public function conversationAnalytics(array $query = []): array
-    {
-        return $this->http->get('dashboard/conversation-analytics', $query);
-    }
 
     /**
      * Get recent activity feed.
@@ -30,11 +15,8 @@ class DashboardResource extends Resource
         return $this->http->get('dashboard/recent-activity', $query);
     }
 
-    /**
-     * Get performance metrics.
-     */
-    public function performanceMetrics(array $query = []): array
+    public function setup(array $query = []): array
     {
-        return $this->http->get('dashboard/performance-metrics', $query);
+        return $this->http->get('dashboard/setup', $query);
     }
 }

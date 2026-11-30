@@ -31,7 +31,9 @@ $client = new Humassistant(
 $client->auth()->token('your-api-key');
 ```
 
-The `organizationUuid` header is required for most API endpoints. You can find your organization UUID by calling `$client->organizations()->list()` after authentication.
+The `X-Organization-Uuid` header is required for most API endpoints. You can find your organization UUID by calling `$client->organizations()->list()` after authentication.
+
+Passing `apiKey:` to the constructor also exchanges the key on first use and caches the JWT on the client. API key sessions need the API feature and the user's organization permissions. Security settings, API key management and phone SSO issuance require a human session. To renew an API key session, exchange the key again.
 
 ### Authentication with Email/Password
 
@@ -107,7 +109,7 @@ foreach ($users as $user) {
 
         $customerUuid = $customer['data']['uuid'];
 
-        // Set email subscription date (only available via update)
+        // Set email subscription date
         if ($user->subscribed_to_newsletter) {
             $client->customers()->update($customerUuid, [
                 'subscribed_email_at' => $user->subscribed_at->toIso8601String(),
@@ -146,6 +148,7 @@ $timeline = $client->customers()->timeline('customer-uuid');
 // Merge duplicate customers
 $client->customers()->merge('source-customer-uuid', [
     'target_uuid' => 'target-customer-uuid',
+    'merged_data' => ['first_name' => 'Jane'],
 ]);
 
 // Manage tags
@@ -178,10 +181,18 @@ $client->customers()->update('customer-uuid', [
     'subscribed_whatsapp_at' => '2025-01-15T10:00:00+00:00',
 ]);
 
-// Import customers from CSV
-$client->customers()->importPreview($csvData);
-$client->customers()->importExecute($importData);
+// Download the CSV template, then preview a prepared local file.
+$template = $client->customers()->importTemplate();
+$options = ['customer_unique_key' => 'email'];
+$preview = $client->customers()->importPreview('/path/to/customers.csv', $options);
+
+// If there are warnings, present the preview for review before confirming them.
+if ($preview['data']['warnings_count'] === 0) {
+    $result = $client->customers()->importExecute('/path/to/customers.csv', $options);
+}
 ```
+
+For an explicitly confirmed preview with warnings, include its `data.duplicate_risk_token` in the execution options. A changed risk assessment produces HTTP 409 and requires a fresh review.
 
 ### Chatbots
 
@@ -203,12 +214,13 @@ $client->chatbots()->delete('chatbot-uuid');
 // Knowledge base contents
 $contents = $client->chatbots()->listContents('chatbot-uuid');
 $client->chatbots()->createContent('chatbot-uuid', [
-    'title' => 'FAQ',
+    'name' => 'FAQ',
     'content' => 'Frequently asked questions...',
 ]);
 
 // Import website content into knowledge base
 $client->chatbots()->importWebsite('chatbot-uuid', [
+    'import_type' => 'url',
     'url' => 'https://example.com',
 ]);
 
@@ -223,18 +235,21 @@ $client->chatbots()->generateInstructions('chatbot-uuid', [
 ```php
 // List threads with filters
 $threads = $client->threads()->list([
-    'status' => 'open',
+    'status' => 'active',
     'chatbot_uuid' => 'chatbot-uuid',
 ]);
 
-// Get thread with messages
+// Get the thread with its latest 50 messages
 $thread = $client->threads()->get('thread-uuid');
-$messages = $client->threads()->messages('thread-uuid');
+// Iterate over the entire history, newest first. Older pages load on demand.
+foreach ($client->threads()->iterateMessages('thread-uuid') as $message) {
+    // Process one message.
+}
 
 // Add operator message to thread
 $client->threads()->addMessage('thread-uuid', [
     'content' => 'Hello, how can I help?',
-    'role' => 'operator',
+    'role' => 'human',
 ]);
 
 // Thread lifecycle
@@ -258,12 +273,14 @@ $client->threads()->assignFolder('thread-uuid', ['folder_uuid' => 'folder-uuid']
 ### Campaigns
 
 ```php
-// Create and send a campaign
+// Create an email campaign draft
 $campaign = $client->campaigns()->create([
     'name' => 'Welcome Campaign',
+    'channel' => 'email',
     'subject' => 'Welcome!',
 ]);
-$client->campaigns()->send('campaign-uuid');
+// Check readiness before sending a configured campaign.
+$preflight = $client->campaigns()->preflight('campaign-uuid');
 
 // Campaign lifecycle
 $client->campaigns()->pause('campaign-uuid');
@@ -272,7 +289,7 @@ $client->campaigns()->duplicate('campaign-uuid');
 
 // Preview and test
 $client->campaigns()->preview('campaign-uuid');
-$client->campaigns()->sendTest('campaign-uuid', ['email' => 'test@example.com']);
+$client->campaigns()->sendTest('campaign-uuid', ['emails' => ['test@example.com']]);
 $client->campaigns()->recipientCount('campaign-uuid');
 
 // Statistics
@@ -283,7 +300,7 @@ $sends = $client->campaigns()->sends('campaign-uuid');
 $templates = $client->campaigns()->listTemplates();
 $client->campaigns()->createTemplate([
     'name' => 'Welcome Template',
-    'html' => '<h1>Welcome!</h1>',
+    'mjml_body' => '<mjml><mj-body><mj-section><mj-column><mj-text>Welcome!</mj-text></mj-column></mj-section></mj-body></mjml>',
 ]);
 ```
 
@@ -297,7 +314,10 @@ $orgs = $client->organizations()->list();
 $users = $client->organizations()->users('org-uuid');
 $client->organizations()->addUser('org-uuid', [
     'email' => 'newuser@example.com',
-    'role' => 'member',
+    'first_name' => 'Jane',
+    'last_name' => 'Smith',
+    'language' => 'en',
+    'role' => 'standard',
 ]);
 $client->organizations()->updateUser('org-uuid', 'user-uuid', [
     'role' => 'admin',
@@ -305,7 +325,7 @@ $client->organizations()->updateUser('org-uuid', 'user-uuid', [
 
 // Subscription management
 $subscription = $client->organizations()->subscription('org-uuid');
-$client->organizations()->changePlan('org-uuid', ['plan_id' => 'pro']);
+$client->organizations()->changePlan('org-uuid', ['plan_uuid' => 'plan-uuid', 'recurring_interval' => 'monthly']);
 $client->organizations()->cancelSubscription('org-uuid');
 
 // Transactions and invoices
@@ -332,8 +352,8 @@ $overview = $client->analytics()->channelsOverview();
 $campaignStats = $client->analytics()->campaignOverview();
 
 // Dashboard
-$overview = $client->dashboard()->overview();
-$metrics = $client->dashboard()->performanceMetrics();
+$activity = $client->dashboard()->recentActivity();
+$metrics = $client->organizations()->metrics('org-uuid');
 ```
 
 ### WhatsApp
@@ -346,7 +366,9 @@ $numbers = $client->whatsapp()->phoneNumbers('account-id');
 // Templates
 $templates = $client->whatsapp()->templates();
 $client->whatsapp()->createTemplate([
+    'account_id' => 'account-uuid',
     'name' => 'welcome_message',
+    'components' => [['type' => 'BODY', 'text' => 'Welcome to our service!']],
     'language' => 'it',
     'category' => 'MARKETING',
 ]);
@@ -359,6 +381,7 @@ $client->whatsapp()->syncTemplates('account-id');
 $widgets = $client->widgets()->list();
 $widget = $client->widgets()->create([
     'name' => 'Main Widget',
+    'config' => ['mode' => 'widget'],
     'chatbot_uuid' => 'chatbot-uuid',
 ]);
 $code = $client->widgets()->generateCode('widget-uuid');
@@ -386,7 +409,7 @@ use Humassistant\Sdk\Exceptions\HumassistantException;
 try {
     $chatbot = $client->chatbots()->get('invalid-uuid');
 } catch (AuthenticationException $e) {
-    // 401/403 - Invalid or expired token
+    // 401 authentication failure or 403 permission/feature refusal
 } catch (NotFoundException $e) {
     // 404 - Resource not found
 } catch (ValidationException $e) {
@@ -417,7 +440,7 @@ try {
 | `analytics()` | `AnalyticsResource` | Chatbot, channel, campaign analytics |
 | `settings()` | `SettingsResource` | Profile, API keys, email domain, preferences |
 | `security()` | `SecurityResource` | 2FA, sessions, login activity |
-| `dashboard()` | `DashboardResource` | Overview, activity, metrics |
+| `dashboard()` | `DashboardResource` | Setup and recent activity |
 | `notifications()` | `NotificationResource` | CRUD, read/unread |
 | `notificationDigests()` | `NotificationDigestResource` | CRUD for digests |
 | `companies()` | `CompanyResource` | CRUD for companies |
@@ -429,12 +452,41 @@ try {
 | `dataExports()` | `DataExportResource` | Request and download exports |
 | `support()` | `SupportResource` | Tickets, messages |
 | `emailClients()` | `EmailClientResource` | CRUD, assign to chatbot |
-| `twilio()` | `TwilioResource` | Account management |
 | `messenger()` | `MessengerResource` | Pages, Instagram |
 | `feedbacks()` | `FeedbackResource` | List and create |
 | `documents()` | `DocumentResource` | Legal documents, accept |
-| `voice()` | `VoiceResource` | Voice options, synthesis |
+| `voice()` | `VoiceResource` | Synthesis, PBX, lines, extensions, queues and calls |
 | `affiliates()` | `AffiliateResource` | Dashboard, earnings |
+| `instance()` | `InstanceResource` | Service health and branding |
+| `phone()` | `PhoneResource` | Device registration, call handling and SSO |
+| `push()` | `PushResource` | Push subscriptions and devices |
+| `contentAgent()` | `ContentAgentResource` | Page editing sessions and messages |
+| `automations()` | `AutomationResource` | Recipes and run history |
+| `strategies()` | `StrategyResource` | Marketing calendars and approvals |
+| `companyChats()` | `CompanyChatResource` | Company conversations |
+| `messages()` | `MessageResource` | Individual messages |
+| `messageDrafts()` | `MessageDraftResource` | Drafts, recipients and sending |
+| `tasks()` | `TaskResource` | Tasks, assignees and comments |
+| `departments()` | `DepartmentResource` | Departments and team members |
+| `socialPosts()` | `SocialPostResource` | Posts, scheduling and publishing |
+| `socialComments()` | `SocialCommentResource` | Comment moderation |
+| `emailLogs()` | `EmailLogResource` | Delivery logs and CSV export |
+| `metaLeadForms()` | `MetaLeadFormResource` | Lead forms and field mapping |
+| `pages()` | `PageResource` | Draft pages, previews and publishing |
+| `sites()` | `SiteResource` | Site setup, layouts and publishing |
+
+## Migrating from v1.2.1
+
+- `customers()->importPreview($filePath, $options)` and `importExecute($filePath, $options)` take a local CSV/TSV path and import options. `importTemplate()` and `affiliates()->downloadInvoice($uuid)` return file bytes as a string.
+- `auth()->validateSetupToken($token, $email)`, `security()->disable2FA($password, $code)` and `emailClients()->testConnection($uuid, $data)` now require the inputs validated by the API.
+- For dashboard counters use `organizations()->metrics($uuid)`. For conversation analytics use the relevant channel or chatbot analytics method. The old dashboard overview, performance metrics and conversation analytics methods have been removed.
+- Account deletion uses the settings data deletion flow. Phone SSO uses `phone()->issueSsoToken()` from a human session. The generic `auth()->deleteAccount()` and `generateSSOToken()` operations were retired.
+- The Twilio account API, chatbot Twilio configuration test, chatbot avatar creation/update/deletion, Workspace and `messenger()->saveToken()` were retired. Avatar selection uses `chatbots()->updateSelectedAvatar()`; Messenger connects through the OAuth code exchange.
+- The [application API reference](https://app.humassistant.com/api/docs) describes payloads, identifiers and permissions for each operation. Provider callbacks, public widget runtime and tracking routes are outside this SDK's application resources.
+
+## Verifying the SDK
+
+Run `vendor/bin/phpunit --bootstrap vendor/autoload.php tests` with the development dependencies installed. To compare the requests made by all resource methods with a downloaded copy of [the production OpenAPI description](https://app.humassistant.com/api/docs.json), run `php tests/verify-openapi.php /path/to/docs.json`. Both checks use a local HTTP mock.
 
 ## License
 

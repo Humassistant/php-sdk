@@ -49,17 +49,17 @@ class EmailClientResource extends Resource
     /**
      * Get email client analytics.
      */
-    public function analytics(): array
+    public function analytics(array $query = []): array
     {
-        return $this->http->get('email-clients/analytics');
+        return $this->http->get('email-clients/analytics', $query);
     }
 
     /**
      * Test email connection.
      */
-    public function testConnection(string $uuid): array
+    public function testConnection(string $uuid, array $data): array
     {
-        return $this->http->post("email-clients/{$uuid}/test");
+        return $this->http->post("email-clients/{$uuid}/test", $data);
     }
 
     /**
@@ -76,5 +76,10 @@ class EmailClientResource extends Resource
     public function unassignFromChatbot(string $uuid): array
     {
         return $this->http->post("email-clients/{$uuid}/unassign");
+    }
+
+    public function testConfiguration(array $data): array
+    {
+        return $this->http->post('email-clients/test', $data);
     }
 }

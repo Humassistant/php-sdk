@@ -69,4 +69,29 @@ class FormResource extends Resource
     {
         return $this->http->post("forms/{$uuid}/duplicate");
     }
+
+    public function allSubmissions(array $query = []): array
+    {
+        return $this->http->get('forms/submissions', $query);
+    }
+
+    public function getSubmission(string $uuid, array $query = []): array
+    {
+        return $this->http->get("forms/submissions/{$uuid}", $query);
+    }
+
+    public function updateSubmission(string $uuid, array $data = []): array
+    {
+        return $this->http->put("forms/submissions/{$uuid}", $data);
+    }
+
+    public function sendSubmissionWhatsapp(string $uuid, array $data): array
+    {
+        return $this->http->post("forms/submissions/{$uuid}/whatsapp", $data);
+    }
+
+    public function markSubmissionRead(string $uuid, array $data = []): array
+    {
+        return $this->http->post("forms/submissions/{$uuid}/read", $data);
+    }
 }

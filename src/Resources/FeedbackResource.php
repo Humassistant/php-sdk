@@ -17,8 +17,11 @@ class FeedbackResource extends Resource
     /**
      * Create a new feedback.
      */
-    public function create(array $data): array
+    public function create(array $data, ?string $filePath = null): array
     {
+        if ($filePath !== null) {
+            return $this->http->upload('feedbacks', $filePath, 'screenshot', $data);
+        }
         return $this->http->post('feedbacks', $data);
     }
 }

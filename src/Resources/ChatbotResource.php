@@ -25,9 +25,9 @@ class ChatbotResource extends Resource
     /**
      * Get chatbot by UUID.
      */
-    public function get(string $uuid): array
+    public function get(string $uuid, array $query = []): array
     {
-        return $this->http->get("chatbots/{$uuid}");
+        return $this->http->get("chatbots/{$uuid}", $query);
     }
 
     /**
@@ -97,9 +97,9 @@ class ChatbotResource extends Resource
     /**
      * Start website import.
      */
-    public function importWebsiteStart(string $uuid, string $importId): array
+    public function importWebsiteStart(string $uuid, string $importId, array $data = []): array
     {
-        return $this->http->post("chatbots/{$uuid}/import-website-start/{$importId}");
+        return $this->http->post("chatbots/{$uuid}/import-website-start/{$importId}", $data);
     }
 
     /**
@@ -143,14 +143,6 @@ class ChatbotResource extends Resource
     }
 
     /**
-     * Test Twilio configuration for a chatbot.
-     */
-    public function testTwilioConfig(string $uuid, array $data): array
-    {
-        return $this->http->post("chatbots/{$uuid}/test-twilio-config", $data);
-    }
-
-    /**
      * Get voice call analytics for a chatbot.
      */
     public function voiceCallAnalytics(string $uuid, array $query = []): array
@@ -171,8 +163,11 @@ class ChatbotResource extends Resource
     /**
      * Create content for a chatbot.
      */
-    public function createContent(string $uuid, array $data): array
+    public function createContent(string $uuid, array $data, ?string $filePath = null): array
     {
+        if ($filePath !== null) {
+            return $this->http->upload("chatbots/{$uuid}/contents", $filePath, 'file', $data);
+        }
         return $this->http->post("chatbots/{$uuid}/contents", $data);
     }
 
@@ -197,33 +192,9 @@ class ChatbotResource extends Resource
     /**
      * Get all avatars for a chatbot.
      */
-    public function listAvatars(string $uuid): array
+    public function listAvatars(string $uuid, array $query = []): array
     {
-        return $this->http->get("chatbots/{$uuid}/avatars");
-    }
-
-    /**
-     * Create a new avatar for a chatbot.
-     */
-    public function createAvatar(string $uuid, array $data): array
-    {
-        return $this->http->post("chatbots/{$uuid}/avatars", $data);
-    }
-
-    /**
-     * Update an avatar for a chatbot.
-     */
-    public function updateAvatar(string $uuid, string $avatarUuid, array $data): array
-    {
-        return $this->http->put("chatbots/{$uuid}/avatars/{$avatarUuid}", $data);
-    }
-
-    /**
-     * Delete an avatar from a chatbot.
-     */
-    public function deleteAvatar(string $uuid, string $avatarUuid): array
-    {
-        return $this->http->delete("chatbots/{$uuid}/avatars/{$avatarUuid}");
+        return $this->http->get("chatbots/{$uuid}/avatars", $query);
     }
 
     // --- Voices ---
@@ -231,9 +202,9 @@ class ChatbotResource extends Resource
     /**
      * Get all voices for a chatbot.
      */
-    public function listVoices(string $uuid): array
+    public function listVoices(string $uuid, array $query = []): array
     {
-        return $this->http->get("chatbots/{$uuid}/voices");
+        return $this->http->get("chatbots/{$uuid}/voices", $query);
     }
 
     /**
@@ -273,9 +244,9 @@ class ChatbotResource extends Resource
     /**
      * Get all tool functions for a chatbot.
      */
-    public function listToolFunctions(string $uuid): array
+    public function listToolFunctions(string $uuid, array $query = []): array
     {
-        return $this->http->get("chatbots/{$uuid}/tool-functions");
+        return $this->http->get("chatbots/{$uuid}/tool-functions", $query);
     }
 
     /**
@@ -305,9 +276,9 @@ class ChatbotResource extends Resource
     /**
      * Test a tool function.
      */
-    public function testToolFunction(string $uuid, string $functionUuid): array
+    public function testToolFunction(string $uuid, string $functionUuid, array $data = []): array
     {
-        return $this->http->post("chatbots/{$uuid}/test-tool-function/{$functionUuid}");
+        return $this->http->post("chatbots/{$uuid}/test-tool-function/{$functionUuid}", $data);
     }
 
     // --- Assistant Actions ---
@@ -367,9 +338,9 @@ class ChatbotResource extends Resource
     /**
      * List all email accounts for a chatbot.
      */
-    public function listEmails(string $uuid): array
+    public function listEmails(string $uuid, array $query = []): array
     {
-        return $this->http->get("chatbots/{$uuid}/emails");
+        return $this->http->get("chatbots/{$uuid}/emails", $query);
     }
 
     /**
@@ -383,9 +354,9 @@ class ChatbotResource extends Resource
     /**
      * Get a specific email account.
      */
-    public function getEmail(string $uuid, string $emailId): array
+    public function getEmail(string $uuid, string $emailId, array $query = []): array
     {
-        return $this->http->get("chatbots/{$uuid}/emails/{$emailId}");
+        return $this->http->get("chatbots/{$uuid}/emails/{$emailId}", $query);
     }
 
     /**
@@ -410,5 +381,20 @@ class ChatbotResource extends Resource
     public function testEmailConnection(string $uuid, array $data): array
     {
         return $this->http->post("chatbots/{$uuid}/emails/test", $data);
+    }
+
+    public function getContent(string $uuid, string $contentUuid, array $query = []): array
+    {
+        return $this->http->get("chatbots/{$uuid}/contents/{$contentUuid}", $query);
+    }
+
+    public function avatarModel(string $uuid, string $avatarUuid, array $query = []): string
+    {
+        return $this->http->download("chatbots/{$uuid}/avatars/{$avatarUuid}/model", $query);
+    }
+
+    public function updateWelcomeAudio(string $uuid, array $data): array
+    {
+        return $this->http->post("chatbots/{$uuid}/welcome-audio", $data);
     }
 }

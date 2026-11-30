@@ -9,9 +9,9 @@ class CustomerSegmentResource extends Resource
     /**
      * Get all customer segments with statistics.
      */
-    public function list(): array
+    public function list(array $query = []): array
     {
-        return $this->http->get('customer-segments');
+        return $this->http->get('customer-segments', $query);
     }
 
     /**
@@ -84,5 +84,10 @@ class CustomerSegmentResource extends Resource
     public function analytics(string $uuid, array $query = []): array
     {
         return $this->http->get("customer-segments/{$uuid}/analytics", $query);
+    }
+
+    public function preview(array $data): array
+    {
+        return $this->http->post('customer-segments/preview', $data);
     }
 }

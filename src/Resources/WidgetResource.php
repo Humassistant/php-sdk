@@ -53,4 +53,9 @@ class WidgetResource extends Resource
     {
         return $this->http->post("widgets/{$uuid}/generate-code");
     }
+
+    public function sendInstructions(string $uuid, array $data): array
+    {
+        return $this->http->post("widgets/{$uuid}/send-instructions", $data);
+    }
 }

@@ -9,7 +9,7 @@ class AuthResource extends Resource
     /**
      * Login with email and password.
      */
-    public function login(string $email, string $password, ?string $twoFactorCode = null): array
+    public function login(string $email, string $password, ?string $twoFactorCode = null, ?string $deviceUuid = null): array
     {
         $data = [
             'email' => $email,
@@ -20,7 +20,11 @@ class AuthResource extends Resource
             $data['two_factor_code'] = $twoFactorCode;
         }
 
-        $response = $this->http->post('login', $data);
+        if ($deviceUuid !== null) {
+            $data['device_uuid'] = $deviceUuid;
+        }
+
+        $response = $this->http->post('auth/login', $data);
 
         if (isset($response['data']['access_token'])) {
             $this->http->setToken($response['data']['access_token']);
@@ -98,14 +102,6 @@ class AuthResource extends Resource
     }
 
     /**
-     * Delete user account.
-     */
-    public function deleteAccount(): array
-    {
-        return $this->http->delete('account');
-    }
-
-    /**
      * Login or pre-register with Google.
      */
     public function googleLogin(array $data): array
@@ -122,19 +118,15 @@ class AuthResource extends Resource
     }
 
     /**
-     * Generate SSO token for cross-app authentication.
-     */
-    public function generateSSOToken(array $data): array
-    {
-        return $this->http->post('auth/sso/generate', $data);
-    }
-
-    /**
      * Exchange SSO token for permanent JWT token.
      */
-    public function exchangeSSOToken(string $token): array
+    public function exchangeSSOToken(string $token, ?string $deviceUuid = null): array
     {
-        $response = $this->http->post('auth/sso/exchange', ['token' => $token]);
+        $data = ['temp_token' => $token];
+        if ($deviceUuid !== null) {
+            $data['device_uuid'] = $deviceUuid;
+        }
+        $response = $this->http->post('auth/sso/exchange', $data);
 
         if (isset($response['data']['access_token'])) {
             $this->http->setToken($response['data']['access_token']);
@@ -146,9 +138,9 @@ class AuthResource extends Resource
     /**
      * Validate account setup token.
      */
-    public function validateSetupToken(string $token): array
+    public function validateSetupToken(string $token, string $email): array
     {
-        return $this->http->post('auth/validate-setup-token', ['token' => $token]);
+        return $this->http->post('auth/validate-setup-token', ['token' => $token, 'email' => $email]);
     }
 
     /**
@@ -165,5 +157,10 @@ class AuthResource extends Resource
     public function acceptedDocuments(): array
     {
         return $this->http->get('user/documents');
+    }
+
+    public function setCurrentOrganization(array $data): array
+    {
+        return $this->http->put('user/current-organization', $data);
     }
 }

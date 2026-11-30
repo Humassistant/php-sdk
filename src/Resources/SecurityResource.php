@@ -41,9 +41,9 @@ class SecurityResource extends Resource
     /**
      * Disable 2FA.
      */
-    public function disable2FA(): array
+    public function disable2FA(string $password, string $code): array
     {
-        return $this->http->post('security/2fa/disable');
+        return $this->http->post('security/2fa/disable', ['password' => $password, 'code' => $code]);
     }
 
     /**

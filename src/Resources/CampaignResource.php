@@ -159,4 +159,84 @@ class CampaignResource extends Resource
     {
         return $this->http->delete("campaign-email-templates/{$uuid}");
     }
+
+    public function emailReadiness(array $query = []): array
+    {
+        return $this->http->get('campaigns/email-readiness', $query);
+    }
+
+    public function organizationRecipientCount(array $query = []): array
+    {
+        return $this->http->get('campaigns/recipient-count', $query);
+    }
+
+    public function savedRows(array $query = []): array
+    {
+        return $this->http->get('campaigns/saved-rows', $query);
+    }
+
+    public function createSavedRow(array $data): array
+    {
+        return $this->http->post('campaigns/saved-rows', $data);
+    }
+
+    public function updateSavedRow(string $uuid, array $data): array
+    {
+        return $this->http->put("campaigns/saved-rows/{$uuid}", $data);
+    }
+
+    public function deleteSavedRow(string $uuid, array $data = []): array
+    {
+        return $this->http->delete("campaigns/saved-rows/{$uuid}", $data);
+    }
+
+    public function activate(string $uuid, array $data = []): array
+    {
+        return $this->http->post("campaigns/{$uuid}/activate", $data);
+    }
+
+    public function resume(string $uuid, array $data = []): array
+    {
+        return $this->http->post("campaigns/{$uuid}/resume", $data);
+    }
+
+    public function exportSends(string $uuid, array $query = []): string
+    {
+        return $this->http->download("campaigns/{$uuid}/sends/export", $query);
+    }
+
+    public function html(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaigns/{$uuid}/html", $query);
+    }
+
+    public function links(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaigns/{$uuid}/links", $query);
+    }
+
+    public function activity(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaigns/{$uuid}/activity", $query);
+    }
+
+    public function preflight(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaigns/{$uuid}/preflight", $query);
+    }
+
+    public function recipients(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaigns/{$uuid}/recipients", $query);
+    }
+
+    public function linkCheck(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaigns/{$uuid}/link-check", $query);
+    }
+
+    public function templateHtml(string $uuid, array $query = []): array
+    {
+        return $this->http->get("campaign-email-templates/{$uuid}/html", $query);
+    }
 }

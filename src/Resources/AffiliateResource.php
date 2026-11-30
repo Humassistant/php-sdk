@@ -49,8 +49,8 @@ class AffiliateResource extends Resource
     /**
      * Download an invoice file.
      */
-    public function downloadInvoice(string $uuid): array
+    public function downloadInvoice(string $uuid): string
     {
-        return $this->http->get("affiliate/monthly-earnings/{$uuid}/invoice");
+        return $this->http->download("affiliate/monthly-earnings/{$uuid}/invoice");
     }
 }

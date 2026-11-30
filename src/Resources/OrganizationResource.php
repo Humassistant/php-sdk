@@ -147,17 +147,17 @@ class OrganizationResource extends Resource
     /**
      * Cancel organization subscription.
      */
-    public function cancelSubscription(string $uuid): array
+    public function cancelSubscription(string $uuid, array $data = []): array
     {
-        return $this->http->post("organizations/{$uuid}/subscription/cancel");
+        return $this->http->post("organizations/{$uuid}/subscription/cancel", $data);
     }
 
     /**
      * Resume cancelled subscription.
      */
-    public function resumeSubscription(string $uuid): array
+    public function resumeSubscription(string $uuid, array $data = []): array
     {
-        return $this->http->post("organizations/{$uuid}/subscription/resume");
+        return $this->http->post("organizations/{$uuid}/subscription/resume", $data);
     }
 
     /**
@@ -200,5 +200,133 @@ class OrganizationResource extends Resource
     public function transactionInvoice(string $uuid, string $transactionUuid): array
     {
         return $this->http->get("organizations/{$uuid}/transactions/{$transactionUuid}/invoice");
+    }
+
+    public function setWordpressSite(string $uuid, array $data): array
+    {
+        return $this->http->put("organizations/{$uuid}/wordpress-site", $data);
+    }
+
+    public function removeWordpressSite(string $uuid, array $data = []): array
+    {
+        return $this->http->delete("organizations/{$uuid}/wordpress-site", $data);
+    }
+
+    public function permissionCatalog(string $uuid, array $query = []): array
+    {
+        return $this->http->get("organizations/{$uuid}/permission-catalog", $query);
+    }
+
+    public function metrics(string $uuid, array $query = []): array
+    {
+        return $this->http->get("organizations/{$uuid}/metrics", $query);
+    }
+
+    public function marketingOccasions(string $uuid, array $query = []): array
+    {
+        return $this->http->get("organizations/{$uuid}/marketing-occasions", $query);
+    }
+
+    public function createMarketingOccasion(string $uuid, array $data): array
+    {
+        return $this->http->post("organizations/{$uuid}/marketing-occasions", $data);
+    }
+
+    public function toggleMarketingOccasion(string $uuid, string $key, array $data): array
+    {
+        return $this->http->put("organizations/{$uuid}/marketing-occasions/catalog/{$key}", $data);
+    }
+
+    public function updateMarketingOccasion(string $uuid, string $occasion, array $data): array
+    {
+        return $this->http->patch("organizations/{$uuid}/marketing-occasions/{$occasion}", $data);
+    }
+
+    public function deleteMarketingOccasion(string $uuid, string $occasion, array $data = []): array
+    {
+        return $this->http->delete("organizations/{$uuid}/marketing-occasions/{$occasion}", $data);
+    }
+
+    public function marketingDocuments(string $uuid, array $query = []): array
+    {
+        return $this->http->get("organizations/{$uuid}/marketing-documents", $query);
+    }
+
+    public function createMarketingDocument(string $uuid, array $data, ?string $filePath = null): array
+    {
+        if ($filePath !== null) {
+            return $this->http->upload("organizations/{$uuid}/marketing-documents", $filePath, 'file', $data);
+        }
+        return $this->http->post("organizations/{$uuid}/marketing-documents", $data);
+    }
+
+    public function updateMarketingDocument(string $uuid, string $doc, array $data): array
+    {
+        return $this->http->patch("organizations/{$uuid}/marketing-documents/{$doc}", $data);
+    }
+
+    public function deleteMarketingDocument(string $uuid, string $doc, array $data = []): array
+    {
+        return $this->http->delete("organizations/{$uuid}/marketing-documents/{$doc}", $data);
+    }
+
+    public function reindexMarketingDocument(string $uuid, string $doc, array $data): array
+    {
+        return $this->http->post("organizations/{$uuid}/marketing-documents/{$doc}/reindex", $data);
+    }
+
+    public function marketingProfile(string $uuid, array $query = []): array
+    {
+        return $this->http->get("organizations/{$uuid}/marketing-profile", $query);
+    }
+
+    public function updateMarketingProfile(string $uuid, array $data): array
+    {
+        return $this->http->put("organizations/{$uuid}/marketing-profile", $data);
+    }
+
+    public function readMarketingWebsite(string $uuid, array $data = []): array
+    {
+        return $this->http->post("organizations/{$uuid}/marketing-profile/read-website", $data);
+    }
+
+    public function discardMarketingProposal(string $uuid, array $data = []): array
+    {
+        return $this->http->delete("organizations/{$uuid}/marketing-profile/proposal", $data);
+    }
+
+    public function updateBrandProtection(string $uuid, array $data): array
+    {
+        return $this->http->put("organizations/{$uuid}/brand-protection", $data);
+    }
+
+    public function updateInboxSettings(string $uuid, array $data = []): array
+    {
+        return $this->http->put("organizations/{$uuid}/inbox-settings", $data);
+    }
+
+    public function pagesDomain(string $uuid, array $query = []): array
+    {
+        return $this->http->get("organizations/{$uuid}/pages-domain", $query);
+    }
+
+    public function setPagesDomain(string $uuid, array $data): array
+    {
+        return $this->http->put("organizations/{$uuid}/pages-domain", $data);
+    }
+
+    public function removePagesDomain(string $uuid, array $data = []): array
+    {
+        return $this->http->delete("organizations/{$uuid}/pages-domain", $data);
+    }
+
+    public function verifyPagesDomain(string $uuid, array $data = []): array
+    {
+        return $this->http->post("organizations/{$uuid}/pages-domain/verify", $data);
+    }
+
+    public function billingPortal(string $uuid, array $data = []): array
+    {
+        return $this->http->post("organizations/{$uuid}/subscription/billing-portal", $data);
     }
 }

@@ -45,4 +45,9 @@ class DataExportResource extends Resource
     {
         return $this->http->post("data-exports/{$uuid}/track-download");
     }
+
+    public function download(string $uuid, array $query = []): string
+    {
+        return $this->http->download("data-exports/{$uuid}/download", $query);
+    }
 }

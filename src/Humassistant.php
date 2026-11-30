@@ -9,30 +9,46 @@ use Humassistant\Sdk\Resources\AffiliateResource;
 use Humassistant\Sdk\Resources\AnalyticsResource;
 use Humassistant\Sdk\Resources\AppointmentResource;
 use Humassistant\Sdk\Resources\AuthResource;
+use Humassistant\Sdk\Resources\AutomationResource;
 use Humassistant\Sdk\Resources\CampaignResource;
 use Humassistant\Sdk\Resources\ChatbotResource;
+use Humassistant\Sdk\Resources\CompanyChatResource;
 use Humassistant\Sdk\Resources\CompanyResource;
+use Humassistant\Sdk\Resources\ContentAgentResource;
 use Humassistant\Sdk\Resources\CustomerMetaFieldResource;
 use Humassistant\Sdk\Resources\CustomerResource;
 use Humassistant\Sdk\Resources\CustomerSegmentResource;
 use Humassistant\Sdk\Resources\CustomerTagResource;
 use Humassistant\Sdk\Resources\DashboardResource;
 use Humassistant\Sdk\Resources\DataExportResource;
+use Humassistant\Sdk\Resources\DepartmentResource;
 use Humassistant\Sdk\Resources\DocumentResource;
 use Humassistant\Sdk\Resources\EmailClientResource;
+use Humassistant\Sdk\Resources\EmailLogResource;
 use Humassistant\Sdk\Resources\FeedbackResource;
 use Humassistant\Sdk\Resources\FormResource;
+use Humassistant\Sdk\Resources\InstanceResource;
 use Humassistant\Sdk\Resources\IntegrationResource;
 use Humassistant\Sdk\Resources\MediaAssetResource;
+use Humassistant\Sdk\Resources\MessageDraftResource;
+use Humassistant\Sdk\Resources\MessageResource;
 use Humassistant\Sdk\Resources\MessengerResource;
+use Humassistant\Sdk\Resources\MetaLeadFormResource;
 use Humassistant\Sdk\Resources\NotificationDigestResource;
 use Humassistant\Sdk\Resources\NotificationResource;
 use Humassistant\Sdk\Resources\OrganizationResource;
+use Humassistant\Sdk\Resources\PageResource;
+use Humassistant\Sdk\Resources\PhoneResource;
+use Humassistant\Sdk\Resources\PushResource;
 use Humassistant\Sdk\Resources\SecurityResource;
 use Humassistant\Sdk\Resources\SettingsResource;
+use Humassistant\Sdk\Resources\SiteResource;
+use Humassistant\Sdk\Resources\SocialCommentResource;
+use Humassistant\Sdk\Resources\SocialPostResource;
+use Humassistant\Sdk\Resources\StrategyResource;
 use Humassistant\Sdk\Resources\SupportResource;
+use Humassistant\Sdk\Resources\TaskResource;
 use Humassistant\Sdk\Resources\ThreadResource;
-use Humassistant\Sdk\Resources\TwilioResource;
 use Humassistant\Sdk\Resources\VoiceResource;
 use Humassistant\Sdk\Resources\WhatsAppResource;
 use Humassistant\Sdk\Resources\WidgetResource;
@@ -238,11 +254,6 @@ class Humassistant
         return new EmailClientResource($this->http);
     }
 
-    public function twilio(): TwilioResource
-    {
-        return new TwilioResource($this->http);
-    }
-
     public function messenger(): MessengerResource
     {
         return new MessengerResource($this->http);
@@ -266,5 +277,90 @@ class Humassistant
     public function affiliates(): AffiliateResource
     {
         return new AffiliateResource($this->http);
+    }
+
+    public function instance(): InstanceResource
+    {
+        return new InstanceResource($this->http);
+    }
+
+    public function phone(): PhoneResource
+    {
+        return new PhoneResource($this->http);
+    }
+
+    public function push(): PushResource
+    {
+        return new PushResource($this->http);
+    }
+
+    public function contentAgent(): ContentAgentResource
+    {
+        return new ContentAgentResource($this->http);
+    }
+
+    public function automations(): AutomationResource
+    {
+        return new AutomationResource($this->http);
+    }
+
+    public function strategies(): StrategyResource
+    {
+        return new StrategyResource($this->http);
+    }
+
+    public function companyChats(): CompanyChatResource
+    {
+        return new CompanyChatResource($this->http);
+    }
+
+    public function messages(): MessageResource
+    {
+        return new MessageResource($this->http);
+    }
+
+    public function messageDrafts(): MessageDraftResource
+    {
+        return new MessageDraftResource($this->http);
+    }
+
+    public function tasks(): TaskResource
+    {
+        return new TaskResource($this->http);
+    }
+
+    public function departments(): DepartmentResource
+    {
+        return new DepartmentResource($this->http);
+    }
+
+    public function socialPosts(): SocialPostResource
+    {
+        return new SocialPostResource($this->http);
+    }
+
+    public function socialComments(): SocialCommentResource
+    {
+        return new SocialCommentResource($this->http);
+    }
+
+    public function emailLogs(): EmailLogResource
+    {
+        return new EmailLogResource($this->http);
+    }
+
+    public function metaLeadForms(): MetaLeadFormResource
+    {
+        return new MetaLeadFormResource($this->http);
+    }
+
+    public function pages(): PageResource
+    {
+        return new PageResource($this->http);
+    }
+
+    public function sites(): SiteResource
+    {
+        return new SiteResource($this->http);
     }
 }

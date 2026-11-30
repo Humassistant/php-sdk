@@ -269,4 +269,54 @@ class SettingsResource extends Resource
     {
         return $this->http->put('settings/email-domain/footer-settings', $data);
     }
+
+    public function setupEmailDomain(array $data): array
+    {
+        return $this->http->post('settings/email-domain/setup', $data);
+    }
+
+    public function smtpCredentials(array $query = []): array
+    {
+        return $this->http->get('settings/email-domain/smtp-credentials', $query);
+    }
+
+    public function trackingSettings(array $query = []): array
+    {
+        return $this->http->get('settings/email-domain/tracking-settings', $query);
+    }
+
+    public function updateTrackingSettings(array $data): array
+    {
+        return $this->http->put('settings/email-domain/tracking-settings', $data);
+    }
+
+    public function sendProfileEmailCode(array $data): array
+    {
+        return $this->http->post('settings/profile/email-code', $data);
+    }
+
+    public function updateTracking(array $data): array
+    {
+        return $this->http->put('settings/tracking', $data);
+    }
+
+    public function completeOnboarding(array $data = []): array
+    {
+        return $this->http->post('settings/onboarding/complete', $data);
+    }
+
+    public function security(array $query = []): array
+    {
+        return $this->http->get('settings/security', $query);
+    }
+
+    public function toggleTwoFactor(array $data): array
+    {
+        return $this->http->post('settings/two-factor', $data);
+    }
+
+    public function revokeSession(array $data): array
+    {
+        return $this->http->post('settings/revoke-session', $data);
+    }
 }

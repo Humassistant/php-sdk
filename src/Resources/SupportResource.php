@@ -17,8 +17,11 @@ class SupportResource extends Resource
     /**
      * Create new support ticket.
      */
-    public function create(array $data): array
+    public function create(array $data, array $attachmentPaths = []): array
     {
+        if ($attachmentPaths !== []) {
+            return $this->postAttachments('support', $attachmentPaths, $data);
+        }
         return $this->http->post('support', $data);
     }
 
@@ -49,9 +52,9 @@ class SupportResource extends Resource
     /**
      * Get support analytics.
      */
-    public function analytics(): array
+    public function analytics(array $query = []): array
     {
-        return $this->http->get('support/analytics');
+        return $this->http->get('support/analytics', $query);
     }
 
     /**
@@ -81,8 +84,20 @@ class SupportResource extends Resource
     /**
      * Add message to support ticket.
      */
-    public function addMessage(string $uuid, array $data): array
+    public function addMessage(string $uuid, array $data, array $attachmentPaths = []): array
     {
+        if ($attachmentPaths !== []) {
+            return $this->postAttachments("support/{$uuid}/messages", $attachmentPaths, $data);
+        }
         return $this->http->post("support/{$uuid}/messages", $data);
+    }
+
+    private function postAttachments(string $uri, array $paths, array $data): array
+    {
+        $files = [];
+        foreach (array_values($paths) as $index => $path) {
+            $files["attachments[{$index}]"] = $path;
+        }
+        return $this->http->postFiles($uri, $files, $data);
     }
 }

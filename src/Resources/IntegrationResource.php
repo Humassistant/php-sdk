@@ -53,4 +53,24 @@ class IntegrationResource extends Resource
     {
         return $this->http->post("integrations/{$service}/oauth/init", $data);
     }
+
+    public function googleCalendars(array $query = []): array
+    {
+        return $this->http->get('integrations/google-calendar/calendars', $query);
+    }
+
+    public function updateGoogleCalendarConfiguration(array $data): array
+    {
+        return $this->http->post('integrations/google-calendar/configuration', $data);
+    }
+
+    public function outlookCalendars(array $query = []): array
+    {
+        return $this->http->get('integrations/outlook-calendar/calendars', $query);
+    }
+
+    public function updateOutlookCalendarConfiguration(array $data = []): array
+    {
+        return $this->http->post('integrations/outlook-calendar/configuration', $data);
+    }
 }

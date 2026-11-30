@@ -69,4 +69,19 @@ class MediaAssetResource extends Resource
     {
         return $this->http->post("media-assets/{$uuid}/make-private");
     }
+
+    public function searchPexels(array $query = []): array
+    {
+        return $this->http->get('media-assets/pexels/search', $query);
+    }
+
+    public function importFromPexels(array $data): array
+    {
+        return $this->http->post('media-assets/pexels/import', $data);
+    }
+
+    public function update(string $uuid, array $data = []): array
+    {
+        return $this->http->patch("media-assets/{$uuid}", $data);
+    }
 }
